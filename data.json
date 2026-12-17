@@ -1,62 +1,44 @@
 [
   {
-    "game": "The Talos Principle",
-    "icon": "./icons/logos/TheTalosPrinciple.png",
-    "header": "./icons/headers/The Talos Principle.png",
-    "steam_link": "https://store.steampowered.com/app/257510/The_Talos_Principle/",
+    "game": "BioShock Infinite: Legacy Edition",
+    "icon": "./icons/logos/infinite.png",
     "unit": "слів",
-    "frozen": false,
-    "description": "The Talos Principle — це головоломка від першої особи у традиції філософської наукової фантастики. Гру створила студія Croteam, а сценарій написали Том Джуберт (FTL, The Swapper) та Йонас Кирацес (The Sea Will Claim Everything).",
     "sections": [
       {
         "name": "Основна гра",
-        "total": 62385,
-        "translated": 62385,
-        "approved": 14214
-      },
-      {
-        "name": "Шлях до Геєнни (DLC)",
-        "total": 47318,
-        "translated": 47318,
+        "total": 104430,
+        "translated": 62387,
         "approved": 0
       },
       {
-        "name": "Елогім/Сем",
-        "total": 3365,
-        "translated": 3365,
+        "name": "BURIAL AT SEA 1",
+        "total": 35716,
+        "translated": 0,
         "approved": 0
       },
       {
-        "name": "Мінігра Єрусалим",
-        "total": 2800,
-        "translated": 1317,
+        "name": "BURIAL AT SEA 2",
+        "total": 88609,
+        "translated": 0,
         "approved": 0
       },
       {
-        "name": "Досягнення",
-        "total": 333,
-        "translated": 333,
+        "name": "CLASH IN THE CLOUDS",
+        "total": 22128,
+        "translated": 0,
         "approved": 0
       },
       {
-        "name": "Александра Дреннан",
-        "total": 22,
-        "translated": 22,
-        "approved": 0,
-        "translated_label": "Затверджено",
-        "approved_label": "Озвучено",
-        "exclude_from_total": true
-      },
-      {
-        "name": "ЕЛОГІМ",
-        "total": 99,
-        "translated": 99,
-        "approved": 0,
-        "translated_label": "Затверджено",
-        "approved_label": "Озвучено",
-        "exclude_from_total": true
+        "name": "Досягненя",
+        "total": 890,
+        "translated": 0,
+        "approved": 0
       }
-    ]
+    ],
+    "header": "./icons/headers/infinite.jpg",
+    "frozen": false,
+    "description": "Пориньте у красу та жах, які тримають на плаву летюче місто Колумбія, у цьому захопливому шутері від першої особи, де ваша відчайдушна рятувальна місія змінить реальність.",
+    "steam_link": "https://store.steampowered.com/app/8870/BioShock_Infinite_Legacy_Edition/"
   },
   {
     "game": "The Talos Principle: Reawakening",
@@ -64,7 +46,7 @@
     "header": "./icons/headers/The Talos Principle: Reawakening.png",
     "steam_link": "https://store.steampowered.com/app/2806640/The_Talos_Principle_Reawakened/",
     "unit": "слів",
-    "frozen": false,
+    "frozen": true,
     "description": "Пориньте в атмосферу вигадливих пазлів, філософських інтриг і захопливих краєвидів у The Talos Principle: Reawakened — грою-головоломкою від першої особи, що сподобається як новим гравцям, так і шанувальникам оригінальної гри.",
     "sections": [
       {
@@ -101,29 +83,6 @@
         "name": "Досягнення",
         "total": 441,
         "translated": 441,
-        "approved": 0
-      }
-    ]
-  },
-  {
-    "game": "The Entropy Centre",
-    "icon": "./icons/logos/The_Entropy_Centre.png",
-    "header": "./icons/headers/The Entropy Centre.png",
-    "steam_link": "https://store.steampowered.com/app/1730590/The_Entropy_Centre/",
-    "unit": "слів",
-    "frozen": true,
-    "description": "Думайте інакше. Покажіть, що неможливе можливо. Гра-пригода від першої особи, де вам доведеться поламати голову над неймовірними і заплутаними загадками, контролюючи об'єкти у часі.",
-    "sections": [
-      {
-        "name": "Текст",
-        "total": 17232,
-        "translated": 12095,
-        "approved": 0
-      },
-      {
-        "name": "Досягнення",
-        "total": 166,
-        "translated": 32,
         "approved": 0
       }
     ]
@@ -284,5 +243,55 @@
     ],
     "description": "Відвідайте вашу улюблену дівчину-кроличку — Мафін, та скуштуйте свою добову норму кави в комплекті з процедурою: «Неймовірне грудне молоко» в цьому еротичному оповіданні від першої особи. Змусьте циці розбухати, а молоко — литися рікою!",
     "coauthors": "Вена, Тьомич"
+  },
+  {
+    "game": "The Talos Principle",
+    "is_released": true,
+    "status": "Релізнуте",
+    "links": [
+      {
+        "label": "Steam",
+        "url": "https://store.steampowered.com/app/257510/The_Talos_Principle/"
+      },
+      {
+        "label": "Google Drive",
+        "url": "https://drive.google.com/drive/folders/19t5KliQpv1_0uucJSQnZzrRaRFynowbr"
+      },
+      {
+        "label": "LBK Launcher",
+        "url": "https://lbklauncher.com/open/the_talos_principle/linyvi-shi-oniua"
+      },
+      {
+        "label": "Steam-посібник",
+        "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3463310462"
+      }
+    ],
+    "icon": "./icons/logos/TheTalosPrinciple.png",
+    "description": "The Talos Principle — це головоломка від першої особи у традиції філософської наукової фантастики. Гру створила студія Croteam, а сценарій написали Том Джуберт (FTL, The Swapper) та Йонас Кирацес (The Sea Will Claim Everything).",
+    "coauthors": "Вена, rempeyg, Mister_ERIO, portalboy",
+    "header": "./icons/headers/The Talos Principle.png"
+  },
+  {
+    "game": "The Entropy Centre",
+    "icon": "./icons/logos/The_Entropy_Centre.png",
+    "header": "./icons/headers/The Entropy Centre.png",
+    "steam_link": "https://store.steampowered.com/app/1730590/The_Entropy_Centre/",
+    "unit": "слів",
+    "frozen": true,
+    "description": "Думайте інакше. Покажіть, що неможливе можливо. Гра-пригода від першої особи, де вам доведеться поламати голову над неймовірними і заплутаними загадками, контролюючи об'єкти у часі.",
+    "sections": [
+      {
+        "name": "Текст",
+        "total": 17232,
+        "translated": 12095,
+        "approved": 0
+      },
+      {
+        "name": "Досягнення",
+        "total": 166,
+        "translated": 32,
+        "approved": 0
+      }
+    ]
   }
 ]

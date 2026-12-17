@@ -11,7 +11,7 @@ from PyQt6.QtWidgets import (
     QHeaderView, QSpinBox, QCheckBox, QMessageBox, QSplitter,
     QListWidget, QFrame, QComboBox, QTextEdit
 )
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import Qt, QSignalBlocker, pyqtSignal
 from PyQt6.QtGui import QPixmap, QIcon, QFont
 
 from data_manager import DataManager, ValidationError
@@ -28,7 +28,6 @@ class EditorWidget(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.data_manager = DataManager()
-        self.current_project_index = -1
         self.init_ui()
         self.load_projects()
         
@@ -523,29 +522,26 @@ class EditorWidget(QWidget):
         
         return panel
     
-    def load_projects(self):
-        """Load projects into the list"""
+    def load_projects(self, selected_row=0):
+        """Map visible rows to their positions in the full list, including releases."""
         self.project_list.clear()
         all_data = self.data_manager.load_data()
-        # Filter for active only
-        self.active_projects = [p for p in all_data if not p.get('is_released')]
-        
-        for project in self.active_projects:
-            self.project_list.addItem(project['game'])
-            
-        # Select first project if available and nothing selected
-        if self.project_list.count() > 0 and self.project_list.currentRow() == -1:
-            self.project_list.setCurrentRow(0)
-    
+        self.active_indices = [
+            i for i, project in enumerate(all_data) if not project.get('is_released')
+        ]
+        for i in self.active_indices:
+            self.project_list.addItem(all_data[i]['game'])
+
+        if self.active_indices:
+            self.project_list.setCurrentRow(min(selected_row, len(self.active_indices) - 1))
+
     def on_project_selected(self, index: int):
         """Handle project selection"""
-        if index < 0 or index >= len(self.active_projects):
+        if index < 0 or index >= len(self.active_indices):
             self.set_editor_enabled(False)
             return
-        
-        self.current_project_index = index
-        project = self.active_projects[index]
-        
+
+        project = self.data_manager.get_project(self.active_indices[index])
         if project:
             self.load_project_to_editor(project)
             self.set_editor_enabled(True)
@@ -687,12 +683,9 @@ class EditorWidget(QWidget):
         }
 
         self.data_manager.add_project(new_project)
-        self.data_manager.save_data() # Save the new project
-        self.load_projects()
-
-        # Select the new project
-        self.project_list.setCurrentRow(len(self.data_manager.get_all_projects()) - 1)
-        self.data_changed.emit()
+        self.data_manager.save_data()
+        self.load_projects(selected_row=len(self.active_indices))
+        self.notify_data_changed()
 
         # Show success message
         msg = QMessageBox()
@@ -703,7 +696,8 @@ class EditorWidget(QWidget):
 
     def delete_project(self):
         """Delete selected project"""
-        if self.current_project_index < 0:
+        row = self.project_list.currentRow()
+        if row < 0:
             return
 
         # Confirm deletion
@@ -715,12 +709,11 @@ class EditorWidget(QWidget):
         )
         
         if reply == QMessageBox.StandardButton.Yes:
-            self.data_manager.delete_project(self.current_project_index)
+            self.data_manager.delete_project(self.active_indices[row])
             self.data_manager.save_data()
-            self.load_projects()
-            self.set_editor_enabled(False)
-            self.data_changed.emit()
-            
+            self.load_projects(selected_row=row)
+            self.notify_data_changed()
+
             # Show success message
             msg = QMessageBox()
             msg.setIcon(QMessageBox.Icon.Information)
@@ -730,51 +723,12 @@ class EditorWidget(QWidget):
     
     def save_project(self):
         """Save current project"""
+        selected_row = self.project_list.currentRow()
+        if selected_row < 0:
+            return
+
         try:
-            # Build project dict
-            project = {
-                'game': self.game_name_input.text().strip(),
-                'icon': self.icon_path_label.property('icon_path') or '',
-                'unit': self.unit_combo.currentText(),
-                'frozen': self.frozen_check.isChecked(),
-                'description': self.desc_editor.toPlainText().strip(),
-                'sections': []
-            }
-            
-            # Get sections from table
-            for row in range(self.sections_table.rowCount()):
-                name_input = self.sections_table.cellWidget(row, 0)
-                total_spin = self.sections_table.cellWidget(row, 1)
-                translated_spin = self.sections_table.cellWidget(row, 2)
-                translated_label_input = self.sections_table.cellWidget(row, 3)
-                approved_spin = self.sections_table.cellWidget(row, 4)
-                approved_label_input = self.sections_table.cellWidget(row, 5)
-                exclude_widget = self.sections_table.cellWidget(row, 6)
-                exclude_check = exclude_widget.findChild(QCheckBox)
-                
-                section = {
-                    'name': name_input.text().strip(),
-                    'total': total_spin.value(),
-                    'translated': translated_spin.value(),
-                    'approved': approved_spin.value(),
-                }
-                
-                # Add custom labels if provided
-                translated_label = translated_label_input.text().strip()
-                if translated_label:
-                    section['translated_label'] = translated_label
-                
-                approved_label = approved_label_input.text().strip()
-                if approved_label:
-                    section['approved_label'] = approved_label
-                
-                if exclude_check.isChecked():
-                    section['exclude_from_total'] = True
-                
-                project['sections'].append(section)
-            
-            project = self.active_projects[self.current_project_index]
-            
+            project = self.data_manager.get_project(self.active_indices[selected_row])
             project.update({
                 'game': self.game_name_input.text().strip(),
                 'icon': self.icon_path_label.property('icon_path') or '',
@@ -786,19 +740,10 @@ class EditorWidget(QWidget):
                 'sections': self.get_sections_data()
             })
             
-            # Save the whole data
             self.data_manager.save_data()
-            self.load_projects()
-            self.project_list.setCurrentRow(self.current_project_index)
-            self.data_changed.emit()
-            
-            # Run index updater
-            try:
-                import update_index
-                update_index.main()
-            except Exception as updater_e:
-                print(f"Помилка під час оновлення index.html: {updater_e}")
-            
+            self.load_projects(selected_row=selected_row)
+            self.notify_data_changed()
+
             # Show success message
             msg = QMessageBox()
             msg.setIcon(QMessageBox.Icon.Information)
@@ -823,11 +768,8 @@ class EditorWidget(QWidget):
     
     def cancel_edit(self):
         """Cancel editing and reload"""
-        if self.current_project_index >= 0:
-            project = self.active_projects[self.current_project_index]
-            if project:
-                self.load_project_to_editor(project)
-    
+        self.on_project_selected(self.project_list.currentRow())
+
     def pick_icon(self):
         """Open file dialog to pick icon"""
         file_path, _ = QFileDialog.getOpenFileName(
@@ -871,36 +813,48 @@ class EditorWidget(QWidget):
             self.unit_combo.setCurrentIndex(0)
             self.sections_table.setRowCount(0)
             
+    def notify_data_changed(self):
+        """Refresh both visualizers and the embedded data on the web page."""
+        self.data_changed.emit()
+        try:
+            import update_index
+            if not update_index.main():
+                raise ValueError("Не знайдено блок даних у файлі index.html.")
+        except Exception as error:
+            QMessageBox.warning(
+                self, "Оновлення сторінки",
+                f"Дані збережено, але не вдалося оновити index.html: {error}"
+            )
+
     def move_project_up(self):
-        """Move selected project up"""
-        if self.current_project_index <= 0:
-            return
-            
-        try:
-            new_index = self.current_project_index - 1
-            self.data_manager.move_project(self.current_project_index, new_index)
-            self.data_manager.save_data()
-            self.load_projects()
-            self.project_list.setCurrentRow(new_index)
-            self.data_changed.emit()
-        except ValidationError as e:
-            QMessageBox.warning(self, "Помилка", str(e))
-            
+        self.move_active_project(-1)
+
     def move_project_down(self):
-        """Move selected project down"""
-        total_projects = len(self.data_manager.get_all_projects())
-        if self.current_project_index < 0 or self.current_project_index >= total_projects - 1:
+        self.move_active_project(1)
+
+    def move_active_project(self, offset: int):
+        row = self.project_list.currentRow()
+        target = row + offset
+        if row < 0 or not 0 <= target < len(self.active_indices):
             return
-            
+
+        # Swap only the two active slots. Releases between them stay in place.
+        source_idx, target_idx = self.active_indices[row], self.active_indices[target]
+        data = self.data_manager.get_all_projects()
+        data[source_idx], data[target_idx] = data[target_idx], data[source_idx]
         try:
-            new_index = self.current_project_index + 1
-            self.data_manager.move_project(self.current_project_index, new_index)
             self.data_manager.save_data()
-            self.load_projects()
-            self.project_list.setCurrentRow(new_index)
-            self.data_changed.emit()
-        except ValidationError as e:
-            QMessageBox.warning(self, "Помилка", str(e))
+        except (ValidationError, OSError) as error:
+            data[source_idx], data[target_idx] = data[target_idx], data[source_idx]
+            QMessageBox.warning(self, "Помилка", str(error))
+            return
+
+        # Keep unsaved form edits while the selected project moves.
+        with QSignalBlocker(self.project_list):
+            item = self.project_list.takeItem(row)
+            self.project_list.insertItem(target, item)
+            self.project_list.setCurrentRow(target)
+        self.notify_data_changed()
 
     def get_sections_data(self) -> list:
         """Helper to get current sections data from table"""
