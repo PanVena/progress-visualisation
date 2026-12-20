@@ -1,0 +1,26 @@
+{
+  "team": "Ліниві ШІ",
+  "title": "",
+  "description": "Інтерактивна візуалізація поступу перекладу ігор спілкою Ліниві ШІ",
+  "logo": "",
+  "theme": "mechanical",
+  "accent": "#1b7129",
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/PanVena/progress-visualisation"
+    },
+    {
+      "label": "Телеграм",
+      "url": "https://t.me/linyvi_sh_ji"
+    },
+    {
+      "label": "Дискорд",
+      "url": "https://discord.gg/vKGQ2AwtcG"
+    },
+    {
+      "label": "Підтримати спілку",
+      "url": "https://send.monobank.ua/jar/4A987JvX4w"
+    }
+  ]
+}

@@ -761,6 +761,7 @@
     .header-pill {
       display: flex;
       align-items: center;
+      min-height: 52px;
       gap: 10px;
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -906,9 +907,8 @@
       color: #000;
       border-color: transparent;
       box-shadow: 0 6px 15px rgba(255, 222, 0, 0.3);
-      padding: 14px 32px;
+      padding-inline: 32px;
       font-size: 1rem;
-      margin-top: 8px;
     }
 
     .header-pill.mono:hover {
@@ -1089,6 +1089,10 @@
       html { scroll-behavior: auto; }
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
+    .site-logo { max-width: min(320px, 90%); max-height: 100px; margin-bottom: 12px; }
+    .site-description { white-space: pre-line; color: var(--text-dim); max-width: 700px; margin: 12px auto; overflow-wrap: anywhere; }
+    .game-desc-panel { white-space: pre-line; }
+    :root { --bg-deep:#222325; --bg-surface:#262729; --bg-card:#303134; --bg-card-hover:#37383b; --accent-approved:#39ff14; --accent-approved-glow:#39ff1466; --accent-translated:#1b7129; --accent-translated-glow:#1b712966; --gradient-hero:linear-gradient(135deg,#1b7129,#9885ff,#39ff14); }
   </style>
 </head>
 
@@ -1099,38 +1103,23 @@
   <div class="app-container">
     <header class="header">
       <h1>Поступ перекладу спілки «Ліниві ШІ»</h1>
-      <div class="header-links">
-        <a href="https://github.com/PanVena/progress-visualisation" class="header-pill" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24">
+      <p class="site-description">Інтерактивна візуалізація поступу перекладу ігор спілкою Ліниві ШІ</p>
+      <div class="header-links"><a href="https://github.com/PanVena/progress-visualisation" class="header-pill" target="_blank" rel="noopener"><svg viewBox="0 0 24 24">
             <path
               d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.042-1.416-4.042-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.362.81 1.096.81 2.22v3.293c0 .319.192.694.805.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-          </svg>
-          <span>GitHub</span>
-        </a>
-        <a href="https://t.me/linyvi_sh_ji" class="header-pill" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24">
+          </svg><span>GitHub</span></a>
+<a href="https://t.me/linyvi_sh_ji" class="header-pill" target="_blank" rel="noopener"><svg viewBox="0 0 24 24">
             <path
               d="M12 0c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm5.891 7.007l-2.01 9.482c-.152.684-.558.854-1.131.533l-3.064-2.257-1.478 1.422c-.163.163-.3.3-.615.3l.219-3.111 5.662-5.116c.246-.219-.054-.341-.381-.122l-7.001 4.408-3.016-.944c-.655-.205-.667-.655.137-.968l11.777-4.54c.545-.198 1.022.128.891.803z" />
-          </svg>
-          <span>Телеграм</span>
-        </a>
-        <a href="https://discord.com/invite/zCcrTzb3y9" class="header-pill" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24">
+          </svg><span>Телеграм</span></a>
+<a href="https://discord.gg/vKGQ2AwtcG" class="header-pill" target="_blank" rel="noopener"><svg viewBox="0 0 24 24">
             <path
               d="M19.27 4.51a19.4 19.4 0 0 0-4.76-1.47.06.06 0 0 0-.06.03c-.2.37-.43.86-.59 1.23a17.9 17.9 0 0 0-5.3 0c-.17-.37-.4-.86-.6-1.23a.06.06 0 0 0-.06-.03 19.3 19.3 0 0 0-4.76 1.47.06.06 0 0 0-.03.03C.6 8.94-.2 13.28.08 17.58a.06.06 0 0 0 .02.04 19.67 19.67 0 0 0 5.92 2.98.07.07 0 0 0 .07-.02c.45-.62.85-1.28 1.18-1.97a.06.06 0 0 0-.03-.09 12.87 12.87 0 0 1-1.84-.87.06.06 0 0 1-.01-.1c.12-.09.25-.19.37-.29a.06.06 0 0 0 .06-.01 13.75 13.75 0 0 0 11.4 0 .06.06 0 0 0 .06.01c.12.1.25.2.37.29a.06.06 0 0 1-.01.1 12.87 12.87 0 0 1-1.84.87.06.06 0 0 0-.03.09c.33.69.73 1.35 1.18 1.97a.07.07 0 0 0 .07.03 19.67 19.67 0 0 0 5.92-2.98.06.06 0 0 0 .02-.04c.4-5 .67-9.33-2.52-13.04a.06.06 0 0 0-.03-.03zM8.19 14.12c-1.15 0-2.1-1.06-2.1-2.35s.92-2.35 2.1-2.35 2.1 1.06 2.1 2.35-.92 2.35-2.1 2.35zm7.62 0c-1.15 0-2.1-1.06-2.1-2.35s.92-2.35 2.1-2.35 2.1 1.06 2.1 2.35-.92 2.35-2.1 2.35z" />
-          </svg>
-          <span>Дискорд</span>
-        </a>
-      </div>
-      <div class="header-links">
-        <a href="https://send.monobank.ua/jar/4A987JvX4w" class="header-pill mono" target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24">
+          </svg><span>Дискорд</span></a>
+<a href="https://send.monobank.ua/jar/4A987JvX4w" class="header-pill mono" target="_blank" rel="noopener"><svg viewBox="0 0 24 24">
             <path
               d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
-          </svg>
-          <span>Підтримати спілку</span>
-        </a>
-      </div>
+          </svg><span>Підтримати спілку</span></a></div>
       <div class="date-badge" id="date-badge"></div>
     </header>
 
@@ -1287,7 +1276,7 @@
         {
           "game": "The Talos Principle: Reawakening",
           "icon": "./icons/logos/Talos RE.png",
-          "header": "./icons/headers/The Talos Principle: Reawakening.png",
+          "header": "./icons/headers/The Talos Principle Reawakening.png",
           "steam_link": "https://store.steampowered.com/app/2806640/The_Talos_Principle_Reawakened/",
           "unit": "слів",
           "frozen": true,
@@ -1750,11 +1739,16 @@
       });
     }
 
+    function escapeHTML(value) {
+      return String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+    }
+
     function renderProjectCard(project, index, gridId) {
       const isReleased = project.is_released === true;
       const isFrozen = project.frozen === true;
       const sections = project.sections || [];
-      const iconSrc = project.icon || '';
+      const iconSrc = project.icon || project.header || 'icons/postup.svg';
 
       const card = document.createElement('div');
       card.className = 'game-card' + (isFrozen ? ' frozen' : '') + (isReleased ? ' released' : '');
@@ -1779,16 +1773,16 @@
             else iconHTML = `<svg viewBox="0 0 24 24"><path d="M21 16.5c0 .38-.21.71-.53.88l-7.97 4.43c-.16.09-.33.14-.5.14s-.34-.05-.5-.14l-7.97-4.43c-.32-.17-.53-.5-.53-.88V7.5c0-.38.21-.71.53-.88l7.97-4.43c.16-.09.33-.14.5-.14s.34.05.5.14l7.97 4.43c.32.17.53.5.53.88v9z"/></svg>`;
 
             linksHTML += `
-            <a href="${link.url}" class="released-link" target="_blank" rel="noopener">
+            <a href="${escapeHTML(link.url)}" class="released-link" target="_blank" rel="noopener">
               ${iconHTML}
-              <span>${link.label}</span>
+              <span>${escapeHTML(link.label)}</span>
             </a>
           `;
           });
         }
 
         const transPct = 100, apprPct = 100;
-        headerBottom = `<div class="${badgeClass}">${project.status}</div>`;
+        headerBottom = `<div class="${badgeClass}">${escapeHTML(project.status)}</div>`;
 
         let coauthorsHTML = '';
         const credits = project.credits ?? (project.coauthors || '').split(',')
@@ -1840,10 +1834,10 @@
           const tLabel = sec.translated_label || 'Перекладено', aLabel = sec.approved_label || 'Затверджено';
           sectionsHTML += `
           <div class="section-row">
-            <span class="section-name">${sec.name}</span>
+            <span class="section-name">${escapeHTML(sec.name)}</span>
             <div class="section-bars">
-              <div class="section-bar-row" title="${tLabel}: ${tPct.toFixed(1)}%"><div class="section-label">${tLabel}</div><div class="section-bar-track"><div class="section-bar-fill translated" style="width: 0%;" data-target-width="${tPct}"></div></div><span class="section-pct translated">${tPct.toFixed(1)}%</span></div>
-              <div class="section-bar-row" title="${aLabel}: ${aPct.toFixed(1)}%"><div class="section-label">${aLabel}</div><div class="section-bar-track"><div class="section-bar-fill approved" style="width: 0%;" data-target-width="${aPct}"></div></div><span class="section-pct approved">${aPct.toFixed(1)}%</span></div>
+              <div class="section-bar-row" title="${escapeHTML(tLabel)}: ${tPct.toFixed(1)}%"><div class="section-label">${escapeHTML(tLabel)}</div><div class="section-bar-track"><div class="section-bar-fill translated" style="width: 0%;" data-target-width="${tPct}"></div></div><span class="section-pct translated">${tPct.toFixed(1)}%</span></div>
+              <div class="section-bar-row" title="${escapeHTML(aLabel)}: ${aPct.toFixed(1)}%"><div class="section-label">${escapeHTML(aLabel)}</div><div class="section-bar-track"><div class="section-bar-fill approved" style="width: 0%;" data-target-width="${aPct}"></div></div><span class="section-pct approved">${aPct.toFixed(1)}%</span></div>
             </div>
             <div class="section-counts">${tr.toLocaleString('uk')} / ${t.toLocaleString('uk')}<br>${ap.toLocaleString('uk')} / ${t.toLocaleString('uk')}</div>
           </div>
@@ -1863,7 +1857,7 @@
             <div class="project-coauthors" style="padding: 0; margin-bottom: 0;">
               <span class="label">Посилання:</span>
               <div class="released-links">
-                <a href="${project.steam_link}" class="released-link" target="_blank" rel="noopener">
+                <a href="${escapeHTML(project.steam_link)}" class="released-link" target="_blank" rel="noopener">
                   <img src="icons/branding/Steam.png" alt="Steam">
                   <span>Steam</span>
                 </a>
@@ -1897,9 +1891,9 @@
         ${isFrozen ? '<div class="frozen-badge">Заморожено</div>' : ''}
         <div class="card-header" role="button" tabindex="0" aria-expanded="false">
           <div class="card-header-left">
-            <img class="card-icon" src="${iconSrc}" data-standard="${iconSrc}" data-header="${project.header || ''}" alt="" onerror="if(!this.src.includes('assets/default-icon.png')) this.src='assets/default-icon.png';">
+            <img class="card-icon" src="${escapeHTML(iconSrc)}" data-standard="${escapeHTML(iconSrc)}" data-header="${escapeHTML(project.header || '')}" alt="">
             <div style="flex:1; min-width:0;">
-              <div class="card-title">${project.game}</div>
+              <div class="card-title">${escapeHTML(project.game)}</div>
               ${headerBottom}
             </div>
           </div>
@@ -1907,7 +1901,7 @@
             <svg class="expand-chevron" viewBox="0 0 24 24" style="width: 32px; height: 32px;"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </div>
         </div>
-        <div class="game-desc-panel">${project.description || 'Детальний опис для цієї гри поки що відсутній.'}</div>
+        <div class="game-desc-panel">${escapeHTML(project.description) || 'Детальний опис для цієї гри поки що відсутній.'}</div>
         ${detailContent}
       </div>
     `;

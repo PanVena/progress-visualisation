@@ -1,3 +1,7 @@
 Поступ.ods
 __pycache__
 dist/Progres-Visualizer-0.1.zip
+
+/build/
+/.build-manifest.json
+/site.zip

@@ -6,9 +6,9 @@ Combines visualization and editing in a single modern interface
 
 import sys
 import os
-from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QStackedWidget, QMessageBox, QTabBar
-from PyQt6.QtCore import Qt, QUrl
-from PyQt6.QtGui import QIcon, QPalette, QColor, QDesktopServices
+from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QStackedWidget, QTabBar
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QIcon
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src'))
 
@@ -16,7 +16,7 @@ from visualizer import VisualizerWidget
 from old_visualizer import OldVisualizerWidget
 from editor import EditorWidget
 from released_editor import ReleasedEditorWidget
-from update_index import INDEX_HTML
+from site_editor import SiteEditor
 from theme_manager import theme_manager
 
 COLORS = theme_manager.get_theme()
@@ -32,6 +32,8 @@ class MainWindow(QMainWindow):
         self.old_visualizer = OldVisualizerWidget()
         self.editor = EditorWidget()
         self.released_editor = ReleasedEditorWidget()
+        self.site = SiteEditor()
+        self.site.project_changed.connect(self.change_project)
         
         # Connect to theme changes
         theme_manager.theme_changed.connect(self.on_theme_changed)
@@ -66,6 +68,7 @@ class MainWindow(QMainWindow):
         self.stacked_widget.addWidget(self.preview)
         self.stacked_widget.addWidget(self.editor)
         self.stacked_widget.addWidget(self.released_editor)
+        self.stacked_widget.addWidget(self.site)
         layout.addWidget(self.stacked_widget)
         
         # Apply custom styling
@@ -90,10 +93,12 @@ class MainWindow(QMainWindow):
         self.preview_btn = QPushButton("Локальні вигляди")
         self.edit_btn = QPushButton("Редагувати")
         self.released_btn = QPushButton("Релізи 📦")
+        self.site_btn = QPushButton("Мій сайт")
         self.nav_pages = {
             self.preview_btn: self.preview,
             self.edit_btn: self.editor,
             self.released_btn: self.released_editor,
+            self.site_btn: self.site,
         }
         for button, page in self.nav_pages.items():
             button.setCheckable(True)
@@ -103,7 +108,7 @@ class MainWindow(QMainWindow):
 
         self.browser_btn = QPushButton("Відкрити в браузері")
         self.browser_btn.setToolTip("Відкрити локальний файл index.html")
-        self.browser_btn.clicked.connect(self.open_in_browser)
+        self.browser_btn.clicked.connect(lambda: self.site.run("preview"))
         layout.addWidget(self.browser_btn)
         
         layout.addStretch()
@@ -112,11 +117,20 @@ class MainWindow(QMainWindow):
         
         return self.nav_widget
     
-    def open_in_browser(self):
-        if not INDEX_HTML.is_file():
-            QMessageBox.warning(self, "Відкриття сторінки", f"Файл не знайдено: {INDEX_HTML}")
-        elif not QDesktopServices.openUrl(QUrl.fromLocalFile(str(INDEX_HTML.resolve()))):
-            QMessageBox.warning(self, "Відкриття сторінки", "Не вдалося відкрити index.html у браузері.")
+    def change_project(self, root):
+        for widget in (self.editor, self.released_editor, self.visualizer, self.old_visualizer):
+            widget.data_manager.data_file = root / "data.json"
+        self.editor.load_projects()
+        self.released_editor.clear_form()
+        self.released_editor.load_released_projects()
+        self.on_data_changed()
+        self.setWindowTitle(f"Візуалізатор поступу — {root.name}")
+
+    def closeEvent(self, event):
+        if not self.site.can_leave():
+            event.ignore()
+            return
+        super().closeEvent(event)
 
     def create_preview(self):
         page = QWidget()
@@ -211,6 +225,9 @@ class MainWindow(QMainWindow):
             """
     
     def switch_view(self, page):
+        if self.stacked_widget.currentWidget() is self.site and page is not self.site:
+            if not self.site.can_leave():
+                page = self.site
         for button, target in self.nav_pages.items():
             button.setChecked(target is page)
         self.update_button_styles()
@@ -222,7 +239,7 @@ class MainWindow(QMainWindow):
             self.editor.load_projects()
         elif page is self.released_editor:
             self.released_editor.load_released_projects()
-        else:
+        elif page is self.preview:
             self.preview_stack.currentWidget().refresh()
 
     def on_theme_changed(self, theme_name):

@@ -3,11 +3,10 @@ Modern GUI Editor for Progress Visualizer
 Uses native PyQt6 with custom styling
 """
 
-import os
 import sys
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
-    QPushButton, QFileDialog, QTableWidget, QTableWidgetItem,
+    QPushButton, QTableWidget, QTableWidgetItem,
     QHeaderView, QSpinBox, QCheckBox, QMessageBox, QSplitter,
     QListWidget, QFrame, QComboBox, QTextEdit
 )
@@ -16,6 +15,7 @@ from PyQt6.QtGui import QPixmap, QIcon, QFont
 
 from data_manager import DataManager, ValidationError
 from theme_manager import theme_manager
+from site_editor import pick_image
 
 COLORS = theme_manager.get_theme()
 
@@ -532,6 +532,9 @@ class EditorWidget(QWidget):
         for i in self.active_indices:
             self.project_list.addItem(all_data[i]['game'])
 
+        if not self.active_indices:
+            self.load_project_to_editor({})
+            self.set_editor_enabled(False)
         if self.active_indices:
             self.project_list.setCurrentRow(min(selected_row, len(self.active_indices) - 1))
 
@@ -682,8 +685,13 @@ class EditorWidget(QWidget):
             ]
         }
 
-        self.data_manager.add_project(new_project)
-        self.data_manager.save_data()
+        try:
+            self.data_manager.add_project(new_project)
+            self.data_manager.save_data()
+        except (ValidationError, OSError) as exc:
+            self.load_projects()
+            QMessageBox.warning(self, "Не вдалося додати проєкт", str(exc))
+            return
         self.load_projects(selected_row=len(self.active_indices))
         self.notify_data_changed()
 
@@ -709,8 +717,13 @@ class EditorWidget(QWidget):
         )
         
         if reply == QMessageBox.StandardButton.Yes:
-            self.data_manager.delete_project(self.active_indices[row])
-            self.data_manager.save_data()
+            try:
+                self.data_manager.delete_project(self.active_indices[row])
+                self.data_manager.save_data()
+            except (ValidationError, OSError) as exc:
+                self.load_projects(selected_row=row)
+                QMessageBox.warning(self, "Не вдалося видалити проєкт", str(exc))
+                return
             self.load_projects(selected_row=row)
             self.notify_data_changed()
 
@@ -771,39 +784,17 @@ class EditorWidget(QWidget):
         self.on_project_selected(self.project_list.currentRow())
 
     def pick_icon(self):
-        """Open file dialog to pick icon"""
-        file_path, _ = QFileDialog.getOpenFileName(
-            self,
-            "Вибрати іконку",
-            "./icons",
-            "Images (*.png *.jpg *.jpeg *.bmp)"
-        )
-        if file_path:
-            cwd = os.getcwd()
-            if file_path.startswith(cwd):
-                file_path = "." + file_path[len(cwd):]
-            self.icon_path_label.setText(file_path)
-            self.icon_path_label.setProperty('icon_path', file_path)
+        path = pick_image(self, self.data_manager.root, "logos")
+        if path:
+            self.icon_path_label.setText(path)
+            self.icon_path_label.setProperty("icon_path", path)
 
     def pick_header(self):
-        """Open file dialog to pick header"""
-        file_path, _ = QFileDialog.getOpenFileName(
-            self,
-            "Вибрати гедер",
-            "./icons/headers",
-            "Images (*.png *.jpg *.jpeg *.bmp *.webp)"
-        )
-        if file_path:
-            cwd = os.getcwd()
-            if file_path.startswith(cwd):
-                file_path = "." + file_path[len(cwd):]
-            self.header_path_label.setText(file_path)
-            self.header_path_label.setProperty('header_path', file_path)
-        
-        if file_path:
-            self.icon_path_label.setText(file_path)
-            self.icon_path_label.setProperty('icon_path', file_path)
-    
+        path = pick_image(self, self.data_manager.root, "headers")
+        if path:
+            self.header_path_label.setText(path)
+            self.header_path_label.setProperty("header_path", path)
+
     def set_editor_enabled(self, enabled: bool):
         """Enable/disable editor controls"""
         if not enabled:
@@ -818,7 +809,7 @@ class EditorWidget(QWidget):
         self.data_changed.emit()
         try:
             import update_index
-            if not update_index.main():
+            if not update_index.main(self.data_manager.root):
                 raise ValueError("Не знайдено блок даних у файлі index.html.")
         except Exception as error:
             QMessageBox.warning(

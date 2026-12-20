@@ -5,10 +5,29 @@ Handles loading, saving, and validation of project data
 
 import json
 import os
+import sys
+from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import List, Dict, Optional, Tuple
 
-ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Nuitka places standalone modules next to the executable, outside src/.
+ROOT_DIR = (Path(sys.executable).resolve().parent if "__compiled__" in globals()
+            else Path(__file__).resolve().parents[1])
 DATA_FILE = os.path.join(ROOT_DIR, "data.json")
+
+
+def atomic_write(path, text):
+    path = Path(path)
+    with NamedTemporaryFile(dir=path.parent, delete=False, mode="w", encoding="utf-8") as f:
+        temp = Path(f.name)
+        try:
+            f.write(text)
+            f.close()
+            if path.exists():
+                temp.chmod(path.stat().st_mode & 0o777)
+            temp.replace(path)
+        finally:
+            temp.unlink(missing_ok=True)
 
 
 class ValidationError(Exception):
@@ -20,9 +39,13 @@ class DataManager:
     """Manages project data with validation"""
     
     def __init__(self, data_file: str = DATA_FILE):
-        self.data_file = data_file
+        self.data_file = Path(data_file)
         self.data: List[Dict] = []
     
+    @property
+    def root(self):
+        return self.data_file.resolve().parent
+
     def load_data(self) -> List[Dict]:
         """Load data from JSON file"""
         if os.path.exists(self.data_file):
@@ -47,8 +70,7 @@ class DataManager:
                 raise ValidationError(f"Помилка у проєкті #{i+1}: {e}")
         
         # Save to file
-        with open(self.data_file, "w", encoding="utf-8") as f:
-            json.dump(self.data, f, ensure_ascii=False, indent=2)
+        atomic_write(self.data_file, json.dumps(self.data, ensure_ascii=False, indent=2))
     
     def validate_project(self, project: Dict) -> None:
         """Validate project structure"""
@@ -73,12 +95,12 @@ class DataManager:
         
         # Check icon file if specified
         if "icon" in project and project["icon"]:
-            if not os.path.exists(project["icon"]):
+            if not os.path.exists(self.root / project["icon"]):
                 raise ValidationError(f"Файл іконки не знайдено: {project['icon']}")
         
         # Check header file if specified
         if "header" in project and project["header"]:
-            if not os.path.exists(project["header"]):
+            if not os.path.exists(self.root / project["header"]):
                 raise ValidationError(f"Файл гедера не знайдено: {project['header']}")
         
         # Check unit

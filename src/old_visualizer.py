@@ -93,6 +93,9 @@ class OldVisualizerWidget(QWidget):
         
         # Load data
         data = self.data_manager.load_data()
+        for game in data:
+            if game.get("icon"):
+                game["icon"] = str(self.data_manager.root / game["icon"])
         
         # Add date label
         today_str = datetime.now().strftime("%d.%m.%Y")

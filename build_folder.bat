@@ -1,4 +1,7 @@
 @echo off
+cd /d "%~dp0"
+setlocal
+set "PYTHONPATH=%~dp0src;%PYTHONPATH%"
 REM Build script for creating EXE with Nuitka (standalone mode for PyQt6)
 echo Building executable with Nuitka in standalone mode...
 echo.
@@ -10,9 +13,14 @@ python -m nuitka ^
     --enable-plugin=pyqt6 ^
     --windows-console-mode=disable ^
     --include-data-file=data.json=data.json ^
+    --include-data-file=index.html=index.html ^
+    --include-data-file=site.json=site.json ^
+    --include-data-dir=web=web ^
     --include-data-dir=icons=icons ^
-    --include-data-dir=src=src ^
+    --include-module=site_editor ^
+    --include-module=update_index ^
     main.py
 echo.
+if errorlevel 1 exit /b 1
 echo Build completed! Check the dist/main.dist folder for the executable and all dependencies.
 pause

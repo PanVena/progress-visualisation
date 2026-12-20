@@ -369,6 +369,9 @@ class VisualizerWidget(QWidget):
         
         # Load data
         data = self.data_manager.load_data()
+        for game in data:
+            if game.get("icon"):
+                game["icon"] = str(self.data_manager.root / game["icon"])
         
         # Filter out released projects for visualization
         active_projects = [p for p in data if not p.get('is_released')]

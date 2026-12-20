@@ -3,19 +3,19 @@ Released Projects Editor for Progress Visualizer
 A specialized tool for managing finished project entries.
 """
 
-import os
 import sys
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
     QPushButton, QTableWidget, QTableWidgetItem,
     QHeaderView, QMessageBox, QSplitter, QScrollArea,
-    QListWidget, QFrame, QFileDialog, QPlainTextEdit
+    QListWidget, QFrame, QPlainTextEdit
 )
 from PyQt6.QtCore import Qt, pyqtSignal, QSignalBlocker
 from PyQt6.QtGui import QPixmap, QIcon
 
 from data_manager import DataManager, ValidationError
 from theme_manager import theme_manager
+from site_editor import pick_image
 
 COLORS = theme_manager.get_theme()
 
@@ -238,21 +238,14 @@ class ReleasedEditorWidget(QWidget):
         """)
 
     def pick_icon(self):
-        file_path, _ = QFileDialog.getOpenFileName(
-            self, "Вибрати логотип", "./icons", "Images (*.png *.jpg *.jpeg *.bmp *.webp)"
-        )
-        if file_path:
-            # Convert to relative path if within project
-            cwd = os.getcwd()
-            if file_path.startswith(cwd):
-                file_path = "." + file_path[len(cwd):]
-            
-            self.icon_path_display.setText(file_path)
-            self.update_icon_preview(file_path)
+        path = pick_image(self, self.data_manager.root, "logos")
+        if path:
+            self.icon_path_display.setText(path)
+            self.update_icon_preview(path)
 
     def update_icon_preview(self, path):
-        if path and os.path.exists(path):
-            pixmap = QPixmap(path)
+        if path and (self.data_manager.root / path).is_file():
+            pixmap = QPixmap(str(self.data_manager.root / path))
             if not pixmap.isNull():
                 self.icon_preview.setPixmap(pixmap.scaled(64, 64, Qt.AspectRatioMode.KeepAspectRatioByExpanding, Qt.TransformationMode.SmoothTransformation))
                 self.icon_preview.setText("")
@@ -261,20 +254,14 @@ class ReleasedEditorWidget(QWidget):
         self.icon_preview.setText("📷")
 
     def pick_header(self):
-        file_path, _ = QFileDialog.getOpenFileName(
-            self, "Вибрати гедер", "./icons/headers", "Images (*.png *.jpg *.jpeg *.bmp *.webp)"
-        )
-        if file_path:
-            cwd = os.getcwd()
-            if file_path.startswith(cwd):
-                file_path = "." + file_path[len(cwd):]
-            
-            self.header_path_display.setText(file_path)
-            self.update_header_preview(file_path)
+        path = pick_image(self, self.data_manager.root, "headers")
+        if path:
+            self.header_path_display.setText(path)
+            self.update_header_preview(path)
 
     def update_header_preview(self, path):
-        if path and os.path.exists(path):
-            pixmap = QPixmap(path)
+        if path and (self.data_manager.root / path).is_file():
+            pixmap = QPixmap(str(self.data_manager.root / path))
             if not pixmap.isNull():
                 self.header_preview.setPixmap(pixmap.scaled(400, 100, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation))
                 self.header_preview.setText("")
@@ -451,7 +438,7 @@ class ReleasedEditorWidget(QWidget):
     def update_page(self):
         try:
             import update_index
-            if not update_index.main():
+            if not update_index.main(self.data_manager.root):
                 raise ValueError("Не знайдено блок даних у файлі index.html.")
         except Exception as error:
             QMessageBox.warning(
