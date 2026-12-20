@@ -51,8 +51,8 @@
     "sections": [
       {
         "name": "Основна гра",
-        "total": 50524,
-        "translated": 50524,
+        "total": 50526,
+        "translated": 50526,
         "approved": 0
       },
       {
@@ -70,13 +70,13 @@
       {
         "name": "Інтерфейс + In The Beninging",
         "total": 11185,
-        "translated": 7784,
+        "translated": 6454,
         "approved": 0
       },
       {
         "name": "Інтерфейс + рядки з 2 Талоса",
-        "total": 5635,
-        "translated": 4799,
+        "total": 5675,
+        "translated": 4027,
         "approved": 0
       },
       {
