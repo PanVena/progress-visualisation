@@ -46,7 +46,7 @@
     "header": "./icons/headers/The Talos Principle Reawakening.png",
     "steam_link": "https://store.steampowered.com/app/2806640/The_Talos_Principle_Reawakened/",
     "unit": "слів",
-    "frozen": true,
+    "frozen": false,
     "description": "Пориньте в атмосферу вигадливих пазлів, філософських інтриг і захопливих краєвидів у The Talos Principle: Reawakened — грою-головоломкою від першої особи, що сподобається як новим гравцям, так і шанувальникам оригінальної гри.",
     "sections": [
       {
@@ -70,13 +70,13 @@
       {
         "name": "Інтерфейс + In The Beninging",
         "total": 11185,
-        "translated": 1952,
+        "translated": 7784,
         "approved": 0
       },
       {
         "name": "Інтерфейс + рядки з 2 Талоса",
         "total": 5635,
-        "translated": 40,
+        "translated": 4799,
         "approved": 0
       },
       {
