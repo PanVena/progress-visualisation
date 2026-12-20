@@ -29,8 +29,8 @@ def main():
     start_idx = html.find(start_marker)
     end_idx = html.find(end_marker)
 
+    embedded_json = json.dumps(data, ensure_ascii=False, indent=2).replace("<", "\\u003c")
     if start_idx != -1 and end_idx != -1:
-        embedded_json = json.dumps(data, ensure_ascii=False, indent=2)
         # Додати відступ для блоку даних
         lines = embedded_json.split("\n")
         indented = lines[0] + "\n" + "\n".join("      " + l for l in lines[1:])
@@ -45,11 +45,10 @@ def main():
     else:
         # Спробувати старий паттерн, якщо маркери ще не додані
         pattern_old = r"const EMBEDDED_DATA = \[.*?\];"
-        embedded_json = json.dumps(data, ensure_ascii=False, indent=2)
         lines = embedded_json.split("\n")
         indented = lines[0] + "\n" + "\n".join("      " + l for l in lines[1:])
         replacement_old = f"const EMBEDDED_DATA = {indented};"
-        new_html, count = re.subn(pattern_old, replacement_old, html, flags=re.DOTALL)
+        new_html, count = re.subn(pattern_old, lambda _: replacement_old, html, flags=re.DOTALL)
         
         if count == 0:
             print("❌ Не знайдено EMBEDDED_DATA або маркерів в index.html")

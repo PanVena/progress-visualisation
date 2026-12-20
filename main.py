@@ -259,6 +259,9 @@ def main():
     )
     
     app = QApplication(sys.argv)
+    if sys.platform.startswith("linux"):
+        app.setDesktopFileName("Візуалізатор поступу")
+    app.setWindowIcon(QIcon(os.path.join(os.path.dirname(os.path.abspath(__file__)), "icons", "postup.svg")))
     
     # Apply global theme
     apply_global_theme(app)

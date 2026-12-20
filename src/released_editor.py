@@ -8,7 +8,7 @@ import sys
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
     QPushButton, QTableWidget, QTableWidgetItem,
-    QHeaderView, QMessageBox, QSplitter,
+    QHeaderView, QMessageBox, QSplitter, QScrollArea,
     QListWidget, QFrame, QFileDialog, QPlainTextEdit
 )
 from PyQt6.QtCore import Qt, pyqtSignal
@@ -50,7 +50,9 @@ class ReleasedEditorWidget(QWidget):
         splitter.addWidget(left_panel)
         
         # Right Panel (Form)
-        right_panel = self.create_form_panel()
+        right_panel = QScrollArea()
+        right_panel.setWidgetResizable(True)
+        right_panel.setWidget(self.create_form_panel())
         splitter.addWidget(right_panel)
         
         splitter.setSizes([250, 750])
@@ -151,12 +153,23 @@ class ReleasedEditorWidget(QWidget):
         self.status_input = QLineEdit()
         self.form_layout.addWidget(self.status_input)
         
-        # Authors
-        self.form_layout.addWidget(QLabel("АВТОРИ ПЕРЕКЛАДУ"))
-        self.coauthors_input = QLineEdit()
-        self.coauthors_input.setPlaceholderText("Введіть імена співавторів...")
-        self.form_layout.addWidget(self.coauthors_input)
-        
+        self.form_layout.addWidget(QLabel("КОМАНДА ПРОЄКТУ"))
+        self.credits_table = QTableWidget(0, 2)
+        self.credits_table.setHorizontalHeaderLabels(["Ім’я або нік", "Внесок (переклад, редактура тощо)"])
+        self.credits_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self.credits_table.setMinimumHeight(135)
+        self.form_layout.addWidget(self.credits_table)
+
+        credit_buttons = QHBoxLayout()
+        add_credit = QPushButton("+ Учасник")
+        add_credit.clicked.connect(self.add_credit)
+        remove_credit = QPushButton("Вилучити учасника")
+        remove_credit.clicked.connect(self.remove_credit)
+        credit_buttons.addWidget(add_credit)
+        credit_buttons.addWidget(remove_credit)
+        credit_buttons.addStretch()
+        self.form_layout.addLayout(credit_buttons)
+
         # Description
         self.form_layout.addWidget(QLabel("ОПИС ПРОЄКТУ (Детальна інформація)"))
         self.description_input = QPlainTextEdit()
@@ -289,7 +302,13 @@ class ReleasedEditorWidget(QWidget):
         self.title_input.setText(project.get('game', ''))
         self.status_input.setText(project.get('status', ''))
         self.description_input.setPlainText(project.get('description', ''))
-        self.coauthors_input.setText(project.get('coauthors', ''))
+        credits = project.get("credits")
+        if credits is None:
+            credits = [{"name": name.strip()} for name in project.get("coauthors", "").split(",")
+                       if name.strip()]
+        self.credits_table.setRowCount(0)
+        for credit in credits:
+            self.append_credit(credit["name"], credit.get("role", ""))
         
         icon_path = project.get('icon', '')
         self.icon_path_display.setText(icon_path)
@@ -309,13 +328,29 @@ class ReleasedEditorWidget(QWidget):
         self.title_input.clear()
         self.status_input.clear()
         self.description_input.clear()
-        self.coauthors_input.clear()
+        self.credits_table.setRowCount(0)
         self.icon_path_display.clear()
         self.update_icon_preview("")
         self.header_path_display.clear()
         self.update_header_preview("")
         self.links_table.setRowCount(0)
         self.current_project_index = -1
+
+    def append_credit(self, name, role):
+        row = self.credits_table.rowCount()
+        self.credits_table.insertRow(row)
+        self.credits_table.setItem(row, 0, QTableWidgetItem(name))
+        self.credits_table.setItem(row, 1, QTableWidgetItem(role))
+
+    def add_credit(self):
+        self.append_credit("", "")
+        self.credits_table.setCurrentCell(self.credits_table.rowCount() - 1, 0)
+        self.credits_table.editItem(self.credits_table.currentItem())
+
+    def remove_credit(self):
+        row = self.credits_table.currentRow()
+        if row >= 0:
+            self.credits_table.removeRow(row)
 
     def add_link_row(self):
         self.links_table.insertRow(self.links_table.rowCount())
@@ -399,11 +434,23 @@ class ReleasedEditorWidget(QWidget):
         idx = self.current_project_index
         if idx < 0: return
 
+        credits = []
+        for row in range(self.credits_table.rowCount()):
+            name = self.credits_table.item(row, 0).text().strip()
+            role = self.credits_table.item(row, 1).text().strip()
+            if role and not name:
+                self.credits_table.setCurrentCell(row, 0)
+                QMessageBox.warning(self, "Команда проєкту", f"Укажіть ім’я учасника в рядку {row + 1}.")
+                return
+            if name:
+                credits.append({"name": name, "role": role})
+
         proj = self.released_projects[idx]
         proj["game"] = self.title_input.text()
         proj["status"] = self.status_input.text()
         proj["description"] = self.description_input.toPlainText()
-        proj["coauthors"] = self.coauthors_input.text()
+        proj["credits"] = credits
+        proj["coauthors"] = ", ".join(credit["name"] for credit in credits)
         proj["icon"] = self.icon_path_display.text()
         proj["header"] = self.header_path_display.text()
         
