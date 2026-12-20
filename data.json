@@ -323,6 +323,14 @@
       {
         "label": "Steam",
         "url": "https://store.steampowered.com/app/231160/The_Swapper/"
+      },
+      {
+        "label": "LBK Launcher",
+        "url": "https://lbklauncher.com/open/the_swapper/linyvi-shi-mrikso?utm_source=steam&utm_medium=guide&utm_campaign=The%20Swapper"
+      },
+      {
+        "label": "Google Drive",
+        "url": "https://drive.google.com/drive/folders/1wSZBJuUNxiqVwm13j-a1z3y1OcpYfygI?usp=sharing"
       }
     ],
     "icon": "./icons/logos/swapper.png",
