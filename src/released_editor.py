@@ -11,7 +11,7 @@ from PyQt6.QtWidgets import (
     QHeaderView, QMessageBox, QSplitter, QScrollArea,
     QListWidget, QFrame, QFileDialog, QPlainTextEdit
 )
-from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtCore import Qt, pyqtSignal, QSignalBlocker
 from PyQt6.QtGui import QPixmap, QIcon
 
 from data_manager import DataManager, ValidationError
@@ -380,20 +380,41 @@ class ReleasedEditorWidget(QWidget):
             self.links_table.setItem(row2, col, item1)
 
     def move_project_up(self):
-        idx = self.project_list.currentRow()
-        if idx > 0:
-            self.released_projects[idx], self.released_projects[idx-1] = \
-                self.released_projects[idx-1], self.released_projects[idx]
-            self.refresh_project_list()
-            self.project_list.setCurrentRow(idx - 1)
+        self.move_release(-1)
 
     def move_project_down(self):
-        idx = self.project_list.currentRow()
-        if idx >= 0 and idx < len(self.released_projects) - 1:
-            self.released_projects[idx], self.released_projects[idx+1] = \
-                self.released_projects[idx+1], self.released_projects[idx]
-            self.refresh_project_list()
-            self.project_list.setCurrentRow(idx + 1)
+        self.move_release(1)
+
+    def move_release(self, offset):
+        row = self.project_list.currentRow()
+        target = row + offset
+        projects = self.released_projects
+        if row < 0 or not 0 <= target < len(projects):
+            return
+
+        # A new release stays local until the user saves its form.
+        data = self.data_manager.get_all_projects()
+        slots = {id(project): i for i, project in enumerate(data)}
+        source = slots.get(id(projects[row]))
+        destination = slots.get(id(projects[target]))
+        if source is not None and destination is not None:
+            data[source], data[destination] = data[destination], data[source]
+            try:
+                self.data_manager.save_data()
+            except (ValidationError, OSError) as error:
+                data[source], data[destination] = data[destination], data[source]
+                QMessageBox.warning(self, "Помилка", str(error))
+                return
+            self.update_page()
+            self.data_changed.emit()
+
+        projects[row], projects[target] = projects[target], projects[row]
+        # Moving the selection must not reload the form over pending edits.
+        with QSignalBlocker(self.project_list):
+            item = self.project_list.takeItem(row)
+            self.project_list.insertItem(target, item)
+            self.project_list.setCurrentRow(target)
+        self.current_project_index = target
 
     def add_new_project(self):
         new_p = {"game": "Новий проєкт", "is_released": True, "status": "Релізнуте", "links": [], "icon": ""}
@@ -406,29 +427,37 @@ class ReleasedEditorWidget(QWidget):
         if idx >= 0:
             res = QMessageBox.question(self, "Вилучення", f"Вилучити проєкт '{self.released_projects[idx].get('game')}'?")
             if res == QMessageBox.StandardButton.Yes:
-                self.released_projects.pop(idx)
+                removed = self.released_projects.pop(idx)
                 if self.save_all_data():
                     self.load_released_projects()
                     self.clear_form()
+                else:
+                    self.released_projects.insert(idx, removed)
 
     def save_all_data(self):
         """Save all data including current order of released projects"""
-        all_data = self.data_manager.load_data()
-        active_only = [p for p in all_data if not p.get('is_released')]
-        final_data = active_only + self.released_projects
-        
+        previous_data = self.data_manager.get_all_projects()
         try:
-            self.data_manager.save_data(final_data)
-            # Run index updater
-            try:
-                import update_index
-                update_index.main()
-            except Exception as updater_e:
-                print(f"Помилка під час оновлення index.html: {updater_e}")
-            return True
-        except Exception as e:
-            QMessageBox.critical(self, "Помилка", f"Не вдалося зберегти: {e}")
+            all_data = self.data_manager.load_data()
+            active_only = [p for p in all_data if not p.get('is_released')]
+            self.data_manager.save_data(active_only + self.released_projects)
+        except (ValidationError, OSError) as error:
+            QMessageBox.critical(self, "Помилка", f"Не вдалося зберегти: {error}")
+            self.data_manager.data = previous_data
             return False
+        self.update_page()
+        return True
+
+    def update_page(self):
+        try:
+            import update_index
+            if not update_index.main():
+                raise ValueError("Не знайдено блок даних у файлі index.html.")
+        except Exception as error:
+            QMessageBox.warning(
+                self, "Оновлення сторінки",
+                f"Дані збережено, але не вдалося оновити index.html: {error}"
+            )
 
     def save_current(self):
         idx = self.current_project_index

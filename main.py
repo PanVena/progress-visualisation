@@ -6,9 +6,9 @@ Combines visualization and editing in a single modern interface
 
 import sys
 import os
-from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QStackedWidget
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QIcon, QPalette, QColor
+from PyQt6.QtWidgets import QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QStackedWidget, QMessageBox, QTabBar
+from PyQt6.QtCore import Qt, QUrl
+from PyQt6.QtGui import QIcon, QPalette, QColor, QDesktopServices
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'src'))
 
@@ -16,6 +16,7 @@ from visualizer import VisualizerWidget
 from old_visualizer import OldVisualizerWidget
 from editor import EditorWidget
 from released_editor import ReleasedEditorWidget
+from update_index import INDEX_HTML
 from theme_manager import theme_manager
 
 COLORS = theme_manager.get_theme()
@@ -54,14 +55,15 @@ class MainWindow(QMainWindow):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         
+        self.preview = self.create_preview()
+
         # Create navigation bar
         nav_bar = self.create_nav_bar()
         layout.addWidget(nav_bar)
         
         # Create stacked widget for views
         self.stacked_widget = QStackedWidget()
-        self.stacked_widget.addWidget(self.visualizer)
-        self.stacked_widget.addWidget(self.old_visualizer)
+        self.stacked_widget.addWidget(self.preview)
         self.stacked_widget.addWidget(self.editor)
         self.stacked_widget.addWidget(self.released_editor)
         layout.addWidget(self.stacked_widget)
@@ -85,54 +87,85 @@ class MainWindow(QMainWindow):
         
         layout.addStretch()
         
-        # Mechanical Theme button (New Modern)
-        mechanical_btn = QPushButton("Механічна💅")
-        mechanical_btn.setCheckable(True)
-        mechanical_btn.setChecked(theme_manager.current_theme_name == "mechanical")
-        mechanical_btn.clicked.connect(self.switch_to_mechanical)
-        layout.addWidget(mechanical_btn)
-        
-        # Classic Theme button (Catppuccin)
-        classic_btn = QPushButton("Класична тема")
-        classic_btn.setCheckable(True)
-        classic_btn.setChecked(theme_manager.current_theme_name == "catppuccin")
-        classic_btn.clicked.connect(lambda: self.switch_to_classic())
-        layout.addWidget(classic_btn)
-        
-        # Old view button
-        self.old_btn = QPushButton("Старий вигляд")
-        self.old_btn.setCheckable(True)
-        self.old_btn.clicked.connect(lambda: self.switch_view(1, self.old_btn))
-        layout.addWidget(self.old_btn)
-        
-        # Edit button
+        self.preview_btn = QPushButton("Локальні вигляди")
         self.edit_btn = QPushButton("Редагувати")
-        self.edit_btn.setCheckable(True)
-        self.edit_btn.clicked.connect(lambda: self.switch_view(2, self.edit_btn))
-        layout.addWidget(self.edit_btn)
-
-        # Released Projects button
         self.released_btn = QPushButton("Релізи 📦")
-        self.released_btn.setCheckable(True)
-        self.released_btn.clicked.connect(lambda: self.switch_view(3, self.released_btn))
-        layout.addWidget(self.released_btn)
+        self.nav_pages = {
+            self.preview_btn: self.preview,
+            self.edit_btn: self.editor,
+            self.released_btn: self.released_editor,
+        }
+        for button, page in self.nav_pages.items():
+            button.setCheckable(True)
+            button.setChecked(page is self.preview)
+            button.clicked.connect(lambda checked, page=page: self.switch_view(page))
+            layout.addWidget(button)
+
+        self.browser_btn = QPushButton("Відкрити в браузері")
+        self.browser_btn.setToolTip("Відкрити локальний файл index.html")
+        self.browser_btn.clicked.connect(self.open_in_browser)
+        layout.addWidget(self.browser_btn)
         
         layout.addStretch()
         
-        self.nav_buttons = [mechanical_btn, classic_btn, self.old_btn, self.edit_btn, self.released_btn]
         self.update_button_styles()
         
         return self.nav_widget
     
-    def switch_to_mechanical(self):
-        theme_manager.set_theme("mechanical")
-        self.switch_view(0, self.nav_buttons[0])
-        
-    def switch_to_classic(self):
-        theme_manager.set_theme("catppuccin")
-        self.switch_view(0, self.nav_buttons[1])
+    def open_in_browser(self):
+        if not INDEX_HTML.is_file():
+            QMessageBox.warning(self, "Відкриття сторінки", f"Файл не знайдено: {INDEX_HTML}")
+        elif not QDesktopServices.openUrl(QUrl.fromLocalFile(str(INDEX_HTML.resolve()))):
+            QMessageBox.warning(self, "Відкриття сторінки", "Не вдалося відкрити index.html у браузері.")
+
+    def create_preview(self):
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(0, 6, 0, 0)
+        self.view_tabs = QTabBar()
+        self.view_tabs.setAccessibleName("Вигляд поступу")
+        self.view_tabs.setDrawBase(False)
+        for label, theme in [
+            ("Механічний", "mechanical"),
+            ("Класичний", "catppuccin"),
+            ("Аврора", "aurora"),
+            ("Старий", None),
+        ]:
+            index = self.view_tabs.addTab(label)
+            self.view_tabs.setTabData(index, theme)
+            if theme == theme_manager.current_theme_name:
+                self.view_tabs.setCurrentIndex(index)
+        layout.addWidget(self.view_tabs, alignment=Qt.AlignmentFlag.AlignHCenter)
+
+        self.preview_stack = QStackedWidget()
+        self.preview_stack.addWidget(self.visualizer)
+        self.preview_stack.addWidget(self.old_visualizer)
+        layout.addWidget(self.preview_stack)
+        self.view_tabs.currentChanged.connect(self.switch_preview)
+        return page
+
+    def switch_preview(self, index):
+        theme = self.view_tabs.tabData(index)
+        if theme is None:
+            self.preview_stack.setCurrentWidget(self.old_visualizer)
+            self.old_visualizer.refresh()
+        else:
+            self.preview_stack.setCurrentWidget(self.visualizer)
+            theme_manager.set_theme(theme)
 
     def update_nav_bar_style(self):
+        self.view_tabs.setStyleSheet(f"""
+            QTabBar::tab {{
+                color: {COLORS['subtext']};
+                padding: 6px 16px;
+                border-bottom: 2px solid transparent;
+            }}
+            QTabBar::tab:hover {{ background: {COLORS['hover']}; }}
+            QTabBar::tab:selected {{
+                color: {COLORS['text']};
+                border-bottom-color: {COLORS['accent']};
+            }}
+        """)
         self.nav_widget.setStyleSheet(f"""
             QWidget {{
                 background-color: {COLORS['mantle']};
@@ -141,7 +174,8 @@ class MainWindow(QMainWindow):
         """)
 
     def update_button_styles(self):
-        for btn in self.nav_buttons:
+        self.browser_btn.setStyleSheet(self.get_nav_button_style(False))
+        for btn in self.nav_pages:
             btn.setStyleSheet(self.get_nav_button_style(btn.isChecked()))
     
     def get_nav_button_style(self, active: bool) -> str:
@@ -150,7 +184,7 @@ class MainWindow(QMainWindow):
             return f"""
                 QPushButton {{
                     background-color: {COLORS['accent']};
-                    color: white;
+                    color: {COLORS['mantle']};
                     border: none;
                     border-radius: 6px;
                     padding: 8px 16px;
@@ -176,24 +210,21 @@ class MainWindow(QMainWindow):
                 }}
             """
     
-    def switch_view(self, index: int, active_btn: QPushButton):
-        """Switch between views"""
-        for btn in self.nav_buttons:
-            btn.setChecked(btn == active_btn)
+    def switch_view(self, page):
+        for button, target in self.nav_pages.items():
+            button.setChecked(target is page)
         self.update_button_styles()
-        
-        self.stacked_widget.setCurrentIndex(index)
-        
-        # Special case: ensuring editors/visualizers reload data
-        if index == 2:
+        if self.stacked_widget.currentWidget() is page:
+            return
+
+        self.stacked_widget.setCurrentWidget(page)
+        if page is self.editor:
             self.editor.load_projects()
-        elif index == 3:
+        elif page is self.released_editor:
             self.released_editor.load_released_projects()
-        elif index == 0:
-            self.visualizer.refresh()
-        elif index == 1:
-            self.old_visualizer.refresh()
-    
+        else:
+            self.preview_stack.currentWidget().refresh()
+
     def on_theme_changed(self, theme_name):
         """Handle global theme change"""
         global COLORS
