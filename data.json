@@ -1,6 +1,8 @@
 [
   {
     "game": "BioShock Infinite: Legacy Edition",
+    "has_textures": false,
+    "has_voiceover": false,
     "icon": "./icons/logos/infinite.png",
     "unit": "слів",
     "sections": [
@@ -48,6 +50,8 @@
   },
   {
     "game": "The Talos Principle: Reawakening",
+    "has_textures": true,
+    "has_voiceover": false,
     "icon": "./icons/logos/Talos RE.png",
     "header": "./icons/headers/The Talos Principle Reawakening.png",
     "steam_link": "https://store.steampowered.com/app/2806640/The_Talos_Principle_Reawakened/",
@@ -95,6 +99,8 @@
   },
   {
     "game": "The Entropy Centre",
+    "has_textures": true,
+    "has_voiceover": false,
     "icon": "./icons/logos/The_Entropy_Centre.png",
     "header": "./icons/headers/The Entropy Centre.png",
     "steam_link": "https://store.steampowered.com/app/1730590/The_Entropy_Centre/",
@@ -117,14 +123,17 @@
       {
         "name": "Текстури",
         "total": 167,
-        "translated": 0,
+        "translated": 3,
         "approved": 0,
-        "approved_label": "Намальвано"
+        "translated_label": "Перемальовано",
+        "texture_weight": 0
       }
     ]
   },
   {
     "game": "The Talos Principle 2",
+    "has_textures": true,
+    "has_voiceover": false,
     "icon": "./icons/logos/Talos2.png",
     "header": "./icons/headers/The Talos Principle 2.png",
     "steam_link": "https://store.steampowered.com/app/835960/The_Talos_Principle_2/",
@@ -201,7 +210,9 @@
         "name": "portalboy",
         "role": "переклад, редактура, технічна реалізація"
       }
-    ]
+    ],
+    "has_textures": true,
+    "has_voiceover": false
   },
   {
     "game": "Bayonetta",
@@ -254,7 +265,9 @@
         "name": "Рубан Ростислав",
         "role": "переклад"
       }
-    ]
+    ],
+    "has_textures": false,
+    "has_voiceover": false
   },
   {
     "game": "Bomber Crew / Бомбардирський екіпаж",
@@ -299,7 +312,9 @@
         "name": "Mister_ERIO",
         "role": "малювання лого і обгорток"
       }
-    ]
+    ],
+    "has_textures": true,
+    "has_voiceover": false
   },
   {
     "game": "REPOSE",
@@ -336,7 +351,9 @@
         "name": "Вена",
         "role": "переклад, технічна реалізація, малювання шрифтів і текстур"
       }
-    ]
+    ],
+    "has_textures": true,
+    "has_voiceover": false
   },
   {
     "game": "The Swapper / Замінник",
@@ -369,7 +386,9 @@
       }
     ],
     "coauthors": "Вена, MrIkso",
-    "header": "./icons/headers/swapper.jpg"
+    "header": "./icons/headers/swapper.jpg",
+    "has_textures": true,
+    "has_voiceover": false
   },
   {
     "game": "Herdling",
@@ -406,7 +425,9 @@
         "name": "Вена",
         "role": "переклад, технічна реалізація"
       }
-    ]
+    ],
+    "has_textures": false,
+    "has_voiceover": false
   },
   {
     "game": "Can I get an Iced Coffee with Breastmilk!?",
@@ -432,6 +453,8 @@
         "name": "Тьомич",
         "role": "переклад"
       }
-    ]
+    ],
+    "has_textures": false,
+    "has_voiceover": false
   }
 ]

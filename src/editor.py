@@ -20,6 +20,27 @@ from site_editor import pick_image
 COLORS = theme_manager.get_theme()
 
 
+class TextureCounter(QWidget):
+    def __init__(self, weight):
+        super().__init__()
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        self.mode = QComboBox()
+        self.mode.addItems(["Окремо", "Разом ×"])
+        self.weight = QSpinBox()
+        self.weight.setRange(1, 999999)
+        self.weight.setValue(max(1, weight))
+        self.setToolTip("Вага однієї текстури лише в загальній статистиці сайту. На картці текстури завжди мають окрему смугу.")
+        layout.addWidget(self.mode)
+        layout.addWidget(self.weight)
+        self.weight.setVisible(bool(weight))
+        self.mode.setCurrentIndex(int(bool(weight)))
+        self.mode.currentIndexChanged.connect(lambda index: self.weight.setVisible(bool(index)))
+
+    def value(self):
+        return self.weight.value() if self.mode.currentIndex() else 0
+
+
 class EditorWidget(QWidget):
     """Main editor widget with Fluent Design"""
     
@@ -412,7 +433,8 @@ class EditorWidget(QWidget):
         # Frozen toggle
         self.frozen_check = QCheckBox("Заморозити проєкт")
         self.frozen_check.setToolTip("Накласти ефект морозу на картку проєкту")
-        info_layout.addWidget(self.frozen_check)
+        unit_layout.addWidget(self.frozen_check)
+        info_layout.addLayout(unit_layout)
         
         layout.addWidget(info_card)
         
@@ -426,14 +448,16 @@ class EditorWidget(QWidget):
         self.sections_table.setColumnCount(8)
         self.sections_table.setHorizontalHeaderLabels([
             "Назва", "Всього", "Перекладено", "<—Підпис",
-            "Затверджено", "<—Підпис", "Виключити", "Видалення"
+            "Затверджено", "<—Підпис", "Підрахунок", "Видалення"
         ])
         
         header = self.sections_table.horizontalHeader()
         # Set all columns to interactive by default
         header.setSectionResizeMode(QHeaderView.ResizeMode.Interactive)
         # Ensure name column has enough space
-        header.resizeSection(0, 250)
+        header.resizeSection(0, 180)
+        header.resizeSection(6, 210)
+        header.moveSection(6, 2)
         # Ensure Translated and Approved columns are readable
         header.resizeSection(2, 110)
         header.resizeSection(4, 110)
@@ -452,6 +476,9 @@ class EditorWidget(QWidget):
         # Section buttons row
         section_btns_layout = QHBoxLayout()
         section_btns_layout.addWidget(add_section_btn)
+        add_textures = QPushButton("Додати текстури")
+        add_textures.clicked.connect(self.add_textures)
+        section_btns_layout.addWidget(add_textures)
         
         move_sec_up_btn = QPushButton("↑")
         move_sec_up_btn.setToolTip("Перемістити секцію вгору")
@@ -639,20 +666,17 @@ class EditorWidget(QWidget):
         appr_label_input.setPlaceholderText("Затверджено")
         self.sections_table.setCellWidget(row, 5, appr_label_input)
         
-        # Exclude checkbox
-        exclude_check = QCheckBox()
-        exclude_check.setChecked(section.get('exclude_from_total', False) if section else False)
-        exclude_widget = QWidget()
-        exclude_layout = QHBoxLayout(exclude_widget)
-        exclude_layout.addWidget(exclude_check)
-        exclude_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        exclude_layout.setContentsMargins(0, 0, 0, 0)
-        self.sections_table.setCellWidget(row, 6, exclude_widget)
-        
+        if section and 'texture_weight' in section:
+            counter = TextureCounter(section['texture_weight'])
+        else:
+            counter = QCheckBox("Виключити")
+            counter.setChecked(bool(section and section.get('exclude_from_total')))
+        self.sections_table.setCellWidget(row, 6, counter)
+
         # Delete button
         delete_btn = QPushButton("Видалити")
         delete_btn.setObjectName("danger_btn")
-        delete_btn.clicked.connect(lambda: self.delete_section(row))
+        delete_btn.clicked.connect(lambda: self.delete_section(self.sections_table.indexAt(name_input.pos()).row()))
         delete_widget = QWidget()
         delete_layout = QHBoxLayout(delete_widget)
         delete_layout.addWidget(delete_btn)
@@ -660,6 +684,14 @@ class EditorWidget(QWidget):
         delete_layout.setContentsMargins(0, 0, 0, 0)
         self.sections_table.setCellWidget(row, 7, delete_widget)
     
+    def add_textures(self):
+        self.add_section_to_table({
+            "name": "Текстури", "translated_label": "Перемальовано", "texture_weight": 0
+        })
+        row = self.sections_table.rowCount() - 1
+        self.sections_table.setCurrentCell(row, 1)
+        self.sections_table.cellWidget(row, 1).setFocus()
+
     def add_section(self):
         """Add new empty section"""
         self.add_section_to_table()
@@ -741,7 +773,7 @@ class EditorWidget(QWidget):
             return
 
         try:
-            project = self.data_manager.get_project(self.active_indices[selected_row])
+            project = self.data_manager.get_project(self.active_indices[selected_row]).copy()
             project.update({
                 'game': self.game_name_input.text().strip(),
                 'icon': self.icon_path_label.property('icon_path') or '',
@@ -752,6 +784,7 @@ class EditorWidget(QWidget):
                 'steam_link': self.steam_link_input.text().strip(),
                 'sections': self.get_sections_data()
             })
+            self.data_manager.update_project(self.active_indices[selected_row], project)
             
             self.data_manager.save_data()
             self.load_projects(selected_row=selected_row)
@@ -857,8 +890,7 @@ class EditorWidget(QWidget):
             translated_label_input = self.sections_table.cellWidget(row, 3)
             approved_spin = self.sections_table.cellWidget(row, 4)
             approved_label_input = self.sections_table.cellWidget(row, 5)
-            exclude_widget = self.sections_table.cellWidget(row, 6)
-            exclude_check = exclude_widget.findChild(QCheckBox)
+            counter = self.sections_table.cellWidget(row, 6)
             
             section = {
                 'name': name_input.text().strip(),
@@ -876,7 +908,9 @@ class EditorWidget(QWidget):
             if approved_label:
                 section['approved_label'] = approved_label
             
-            if exclude_check.isChecked():
+            if isinstance(counter, TextureCounter):
+                section['texture_weight'] = counter.value()
+            elif counter.isChecked():
                 section['exclude_from_total'] = True
                 
             sections.append(section)

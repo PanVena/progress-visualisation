@@ -81,6 +81,14 @@ class DataManager:
         if not project["game"].strip():
             raise ValidationError("Назва гри не може бути порожньою")
         
+        count = project.get("texture_count", 0)
+        if type(count) is not int or not 0 <= count <= 999999999:
+            raise ValidationError("Некоректна кількість текстур")
+
+        for flag in ("has_textures", "has_voiceover"):
+            if not isinstance(project.get(flag, False), bool):
+                raise ValidationError(f"Некоректне значення поля {flag}")
+
         if "is_released" in project and project["is_released"]:
             return  # Skip sections validation for released projects
             
@@ -118,6 +126,9 @@ class DataManager:
     def validate_section(self, section: Dict) -> None:
         """Validate section structure"""
         # Check required fields
+        weight = section.get("texture_weight", 1)
+        if type(weight) is not int or not 0 <= weight <= 999999:
+            raise ValidationError("Вага текстури має бути цілим числом від 0 до 999999")
         required_fields = ["name", "total", "translated", "approved"]
         for field in required_fields:
             if field not in section:
@@ -200,3 +211,13 @@ def load_data() -> List[Dict]:
     """Convenience function for backward compatibility"""
     manager = DataManager()
     return manager.load_data()
+
+def progress_totals(sections, unit):
+    text = [s for s in sections if "texture_weight" not in s and not s.get("exclude_from_total")]
+    return (sum(s["total"] for s in text), sum(s["translated"] for s in text),
+            sum(s["approved"] for s in text), unit)
+
+
+def texture_totals(sections):
+    textures = [s for s in sections if "texture_weight" in s]
+    return sum(s["total"] for s in textures), sum(s["translated"] for s in textures)

@@ -358,6 +358,7 @@
     }
 
     .ring-center-text {
+      white-space: nowrap;
       position: absolute;
       top: 50%;
       left: 50%;
@@ -377,16 +378,28 @@
       color: var(--accent-approved);
     }
 
-    .ring-center-text .unit {
-      display: block;
-      font-size: 0.55rem;
-      font-weight: 400;
-      color: var(--text-primary);
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      margin-top: 2px;
-      opacity: 0.8;
+    .texture-progress {
+      max-width: 320px;
+      margin: 16px auto 14px;
+      font-variant-numeric: tabular-nums;
     }
+
+    .texture-heading {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      margin-bottom: 7px;
+      color: var(--text-primary);
+    }
+
+    .texture-heading span {
+      margin-left: auto;
+      color: var(--text-secondary);
+    }
+
+    .texture-progress .section-bar-track { background: rgba(255,255,255,.16); }
+    .texture-progress .section-bar-fill { background: var(--accent-translated); }
 
     .ring-label {
       font-size: 0.7rem;
@@ -923,6 +936,23 @@
       filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2));
     }
 
+    .localization-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .localization-tags span {
+      padding: 3px 8px;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 20px;
+      background: rgba(255,255,255,.07);
+      color: var(--text-primary);
+      font-size: .8rem;
+      font-weight: 600;
+    }
+
     .project-coauthors {
       padding: 0 24px 16px;
       font-size: 0.95rem;
@@ -1221,6 +1251,7 @@
     const UNIT_FORMS = {
       'слів': ['слово', 'слова', 'слів'],
       'рядків': ['рядок', 'рядки', 'рядків'],
+      'текстур': ['текстура', 'текстури', 'текстур'],
       'файлів': ['файл', 'файли', 'файлів'],
     };
 
@@ -1234,6 +1265,8 @@
     const EMBEDDED_DATA = [
         {
           "game": "BioShock Infinite: Legacy Edition",
+          "has_textures": false,
+          "has_voiceover": false,
           "icon": "./icons/logos/infinite.png",
           "unit": "слів",
           "sections": [
@@ -1281,6 +1314,8 @@
         },
         {
           "game": "The Talos Principle: Reawakening",
+          "has_textures": true,
+          "has_voiceover": false,
           "icon": "./icons/logos/Talos RE.png",
           "header": "./icons/headers/The Talos Principle Reawakening.png",
           "steam_link": "https://store.steampowered.com/app/2806640/The_Talos_Principle_Reawakened/",
@@ -1328,6 +1363,8 @@
         },
         {
           "game": "The Entropy Centre",
+          "has_textures": true,
+          "has_voiceover": false,
           "icon": "./icons/logos/The_Entropy_Centre.png",
           "header": "./icons/headers/The Entropy Centre.png",
           "steam_link": "https://store.steampowered.com/app/1730590/The_Entropy_Centre/",
@@ -1350,14 +1387,17 @@
             {
               "name": "Текстури",
               "total": 167,
-              "translated": 0,
+              "translated": 3,
               "approved": 0,
-              "approved_label": "Намальвано"
+              "translated_label": "Перемальовано",
+              "texture_weight": 0
             }
           ]
         },
         {
           "game": "The Talos Principle 2",
+          "has_textures": true,
+          "has_voiceover": false,
           "icon": "./icons/logos/Talos2.png",
           "header": "./icons/headers/The Talos Principle 2.png",
           "steam_link": "https://store.steampowered.com/app/835960/The_Talos_Principle_2/",
@@ -1434,7 +1474,9 @@
               "name": "portalboy",
               "role": "переклад, редактура, технічна реалізація"
             }
-          ]
+          ],
+          "has_textures": true,
+          "has_voiceover": false
         },
         {
           "game": "Bayonetta",
@@ -1487,7 +1529,9 @@
               "name": "Рубан Ростислав",
               "role": "переклад"
             }
-          ]
+          ],
+          "has_textures": false,
+          "has_voiceover": false
         },
         {
           "game": "Bomber Crew / Бомбардирський екіпаж",
@@ -1532,7 +1576,9 @@
               "name": "Mister_ERIO",
               "role": "малювання лого і обгорток"
             }
-          ]
+          ],
+          "has_textures": true,
+          "has_voiceover": false
         },
         {
           "game": "REPOSE",
@@ -1569,7 +1615,9 @@
               "name": "Вена",
               "role": "переклад, технічна реалізація, малювання шрифтів і текстур"
             }
-          ]
+          ],
+          "has_textures": true,
+          "has_voiceover": false
         },
         {
           "game": "The Swapper / Замінник",
@@ -1602,7 +1650,9 @@
             }
           ],
           "coauthors": "Вена, MrIkso",
-          "header": "./icons/headers/swapper.jpg"
+          "header": "./icons/headers/swapper.jpg",
+          "has_textures": true,
+          "has_voiceover": false
         },
         {
           "game": "Herdling",
@@ -1639,7 +1689,9 @@
               "name": "Вена",
               "role": "переклад, технічна реалізація"
             }
-          ]
+          ],
+          "has_textures": false,
+          "has_voiceover": false
         },
         {
           "game": "Can I get an Iced Coffee with Breastmilk!?",
@@ -1665,7 +1717,9 @@
               "name": "Тьомич",
               "role": "переклад"
             }
-          ]
+          ],
+          "has_textures": false,
+          "has_voiceover": false
         }
       ];
     /* DATA_END */
@@ -1685,12 +1739,22 @@
   `;
     }
 
-    function calcOverall(sections) {
-      const included = sections.filter(s => !s.exclude_from_total);
-      const total = included.reduce((a, s) => a + s.total, 0);
-      const translated = included.reduce((a, s) => a + s.translated, 0);
-      const approved = included.reduce((a, s) => a + s.approved, 0);
-      return { total, translated, approved };
+    function calcOverall(sections, includeWeights = false) {
+      let total = 0, translated = 0, approved = 0;
+      let textures = 0, redrawn = 0;
+      for (const sec of sections) {
+        if (sec.texture_weight !== undefined) {
+          textures += sec.total;
+          redrawn += sec.translated;
+          if (!includeWeights) continue;
+        }
+        if (sec.exclude_from_total) continue;
+        const weight = sec.texture_weight ?? 1;
+        total += sec.total * weight;
+        translated += sec.translated * weight;
+        approved += sec.approved * weight;
+      }
+      return { total, translated, approved, textures, redrawn };
     }
 
     function animateRings(container) {
@@ -1812,8 +1876,14 @@
           });
         }
 
-        const transPct = 100, apprPct = 100;
-        headerBottom = `<div class="${badgeClass}">${escapeHTML(project.status)}</div>`;
+        headerBottom = `
+        <div class="${badgeClass}">${escapeHTML(project.status)}</div>
+        <div class="localization-tags">
+          <span>Текст</span>
+          ${(project.has_textures ?? project.texture_count) ? '<span>Текстури</span>' : ''}
+          ${project.has_voiceover ? '<span>Озвучення</span>' : ''}
+        </div>
+        `;
 
         let coauthorsHTML = '';
         const credits = project.credits ?? (project.coauthors || '').split(',')
@@ -1854,7 +1924,9 @@
         </div>
       `;
       } else {
-        const { total, translated, approved } = calcOverall(sections);
+        const { total, translated, approved, textures, redrawn } = calcOverall(sections);
+        const texturePct = textures ? redrawn / textures * 100 : 0;
+        const summaryUnit = pluralizeUnit(total, project.unit || 'слів');
         const transPct = total > 0 ? (translated / total * 100) : 0;
         const apprPct = total > 0 ? (approved / total * 100) : 0;
 
@@ -1898,13 +1970,25 @@
         }
 
         detailContent = `
-        <div class="rings-container">
-          <div class="ring-group"><div class="ring-wrapper">${createRingSVG(transPct, 'translated')}<div class="ring-center-text translated">${transPct.toFixed(1)}%<span class="unit">перекл.</span></div></div><span class="ring-label">Перекладено</span></div>
-          <div class="ring-group"><div class="ring-wrapper">${createRingSVG(apprPct, 'approved')}<div class="ring-center-text approved">${apprPct.toFixed(1)}%<span class="unit">затвердж.</span></div></div><span class="ring-label">Затверджено</span></div>
-        </div>
+        ${total || !textures ? `<div class="rings-container">
+          <div class="ring-group"><div class="ring-wrapper">${createRingSVG(transPct, 'translated')}<div class="ring-center-text translated">${transPct.toFixed(1)}%</div></div><span class="ring-label">Перекладено</span></div>
+          <div class="ring-group"><div class="ring-wrapper">${createRingSVG(apprPct, 'approved')}<div class="ring-center-text approved">${apprPct.toFixed(1)}%</div></div><span class="ring-label">Затверджено</span></div>
+        </div>` : ''}
         <div class="card-total-words">
-          <span class="translated-count">${translated.toLocaleString('uk')}</span> / ${total.toLocaleString('uk')} ${pluralizeUnit(total, project.unit || 'слів')}<br>
-          <span class="approved-count">${approved.toLocaleString('uk')}</span> / ${total.toLocaleString('uk')} ${pluralizeUnit(total, project.unit || 'слів')}
+          ${total || !textures ? `<span class="translated-count">${translated.toLocaleString('uk')}</span> / ${total.toLocaleString('uk')} ${summaryUnit}<br>
+          <span class="approved-count">${approved.toLocaleString('uk')}</span> / ${total.toLocaleString('uk')} ${summaryUnit}` : ''}
+          ${textures ? `
+            <div class="texture-progress">
+              <div class="texture-heading">
+                <strong>Текстури</strong>
+                <span>${redrawn.toLocaleString('uk')} / ${textures.toLocaleString('uk')}</span>
+                <strong>${texturePct.toFixed(1)}%</strong>
+              </div>
+              <div class="section-bar-track" role="progressbar" aria-label="Перемальовано текстур"
+                   aria-valuemin="0" aria-valuenow="${redrawn}" aria-valuemax="${textures}">
+                <div class="section-bar-fill" style="width: 0%" data-target-width="${texturePct}"></div>
+              </div>
+            </div>` : ''}
         </div>
         <div class="sections-panel" inert>
           <div class="sections-inner">
@@ -1942,7 +2026,7 @@
     }
 
     async function init() {
-      document.getElementById('date-badge').textContent = 'Станом на 23.12.2026';
+      document.getElementById('date-badge').textContent = 'Станом на 27.12.2026';
       const data = EMBEDDED_DATA;
       const activeProjects = data.filter(p => !p.is_released);
       const releasedProjects = data.filter(p => p.is_released);
@@ -1950,7 +2034,7 @@
 
       let grandTotal = 0, grandTranslated = 0, grandApproved = 0;
       activeProjects.forEach(game => {
-        const { total, translated, approved } = calcOverall(game.sections || []);
+        const { total, translated, approved } = calcOverall(game.sections || [], true);
         grandTotal += total; grandTranslated += translated; grandApproved += approved;
       });
 

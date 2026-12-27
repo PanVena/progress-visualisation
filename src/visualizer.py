@@ -13,7 +13,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtGui import QPixmap, QColor, QFont, QPainter, QLinearGradient, QBrush, QPainterPath
 from PyQt6.QtCore import Qt, QRect, QPoint, QSize
 
-from data_manager import DataManager
+from data_manager import DataManager, progress_totals, texture_totals
 from theme_manager import theme_manager
 
 COLORS = theme_manager.get_theme()
@@ -549,10 +549,7 @@ class VisualizerWidget(QWidget):
         # Overall Progress
         sections = game.get("sections", [])
         if sections:
-            included_sections = [s for s in sections if not s.get("exclude_from_total", False)]
-            total_sum = sum(s["total"] for s in included_sections)
-            translated_sum = sum(s["translated"] for s in included_sections)
-            approved_sum = sum(s["approved"] for s in included_sections)
+            total_sum, translated_sum, approved_sum, unit = progress_totals(sections, game.get("unit", "слів"))
             
             overall_trans_pct = round(translated_sum / total_sum * 100, 2) if total_sum > 0 else 0
             overall_appr_pct = round(approved_sum / total_sum * 100, 2) if total_sum > 0 else 0
@@ -563,7 +560,6 @@ class VisualizerWidget(QWidget):
             prog_layout.setContentsMargins(0, 5, 0, 0)
             prog_layout.setSpacing(8)
             
-            unit = game.get("unit", "слів")
             t_bar = self.create_mechanical_progress_bar(overall_trans_pct, COLORS['gradient_translated'])
             t_label = QLabel(f"ПЕРЕКЛАДЕНО: {overall_trans_pct:.1f}% ({translated_sum}/{total_sum} {unit})")
             t_label.setStyleSheet(f"color: {COLORS['accent']}; font-weight: bold; font-size: 11px; border: none;")
@@ -576,6 +572,16 @@ class VisualizerWidget(QWidget):
             prog_layout.addWidget(a_label)
             prog_layout.addWidget(a_bar)
             
+            count, redrawn = texture_totals(sections)
+            if count:
+                if not total_sum:
+                    for widget in (t_label, t_bar, a_label, a_bar):
+                        widget.hide()
+                label = QLabel(f"ТЕКСТУРИ: {redrawn / count:.1%} ({redrawn}/{count})")
+                label.setStyleSheet(t_label.styleSheet())
+                prog_layout.addWidget(label)
+                prog_layout.addWidget(self.create_mechanical_progress_bar(
+                    redrawn / count * 100, COLORS['gradient_translated']))
             title_stats_layout.addWidget(progress_widget)
             
         header_layout.addLayout(title_stats_layout, 1)
@@ -636,7 +642,7 @@ class VisualizerWidget(QWidget):
         layout = QHBoxLayout(widget)
         layout.setContentsMargins(15, 10, 15, 10)
         
-        name_label = QLabel(section['name'])
+        name_label = QLabel(section["name"])
         name_label.setFixedWidth(180)
         name_label.setStyleSheet("color: white; font-weight: bold; font-size: 13px; border: none; background: transparent;")
         layout.addWidget(name_label)
@@ -824,11 +830,7 @@ class VisualizerWidget(QWidget):
     
     def create_overall_progress(self, sections: list, unit: str = "слів") -> QWidget:
         """Create overall progress bars"""
-        included_sections = [s for s in sections if not s.get("exclude_from_total", False)]
-        
-        total_sum = sum(s["total"] for s in included_sections)
-        translated_sum = sum(s["translated"] for s in included_sections)
-        approved_sum = sum(s["approved"] for s in included_sections)
+        total_sum, translated_sum, approved_sum, unit = progress_totals(sections, unit)
         
         overall_translated_percent = round(translated_sum / total_sum * 100, 2) if total_sum > 0 else 0
         overall_approved_percent = round(approved_sum / total_sum * 100, 2) if total_sum > 0 else 0
@@ -885,8 +887,18 @@ class VisualizerWidget(QWidget):
             }}
         """)
         
-        progress_layout.addWidget(translated_progress)
-        progress_layout.addWidget(approved_progress)
+        count, redrawn = texture_totals(sections)
+        if total_sum or not count:
+            progress_layout.addWidget(translated_progress)
+            progress_layout.addWidget(approved_progress)
+        if count:
+            textures = QProgressBar()
+            textures.setRange(0, count)
+            textures.setValue(redrawn)
+            textures.setFormat(f"Текстури: {redrawn} / {count} ({redrawn / count:.1%})")
+            textures.setMinimumHeight(translated_progress.minimumHeight())
+            textures.setStyleSheet(translated_progress.styleSheet())
+            progress_layout.addWidget(textures)
         
         return progress_container
     

@@ -11,6 +11,7 @@ from zipfile import ZipFile
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import main
+from data_manager import DataManager, ValidationError, progress_totals, texture_totals
 import update_index as sites
 from PyQt6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
@@ -25,6 +26,18 @@ class SiteTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name).resolve() / "Тестова спілка"
         sites.create_project(self.root)
+
+    def test_texture_totals(self):
+        text = dict(name="Текст", total=100, translated=50, approved=20)
+        textures = dict(name="Текстури", total=10, translated=4, approved=2, texture_weight=0)
+        sections = [text, textures, dict(text, exclude_from_total=True)]
+        self.assertEqual(progress_totals(sections, "слів"), (100, 50, 20, "слів"))
+        textures["texture_weight"] = 5
+        self.assertEqual(progress_totals(sections, "слів"), (100, 50, 20, "слів"))
+        self.assertEqual(texture_totals(sections), (10, 4))
+        for invalid in (-1, 1.5, True, "2"):
+            with self.assertRaises(ValidationError):
+                DataManager().validate_section(dict(textures, texture_weight=invalid))
 
     def test_blank_and_custom_header(self):
         site = sites.read_site(self.root)
@@ -88,11 +101,22 @@ class SiteTests(unittest.TestCase):
         ]):
             editor.pick_icon()
             editor.pick_header()
+        editor.add_textures()
+        table = editor.sections_table
+        table.cellWidget(1, 1).setValue(12)
+        counter = table.cellWidget(1, 6)
+        self.assertEqual(counter.value(), 0)
+        counter.mode.setCurrentIndex(1)
+        counter.weight.setValue(5)
         editor.save_project()
         window.released_btn.click()
         releases = window.released_editor
         releases.add_new_project()
         releases.title_input.setText("Реліз")
+        self.assertFalse(releases.has_voiceover.isChecked())
+        self.assertFalse(releases.has_textures.isChecked())
+        releases.has_textures.setChecked(True)
+        releases.has_voiceover.setChecked(True)
         releases.save_current()
         window.site_btn.click()
         site.open_project(sites.APP)
@@ -101,6 +125,9 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(site.team.text(), "Моя спілка")
         self.assertEqual(window.editor.project_list.count(), 1)
         self.assertEqual(releases.project_list.count(), 1)
+        releases.project_list.setCurrentRow(0)
+        self.assertTrue(releases.has_voiceover.isChecked())
+        self.assertTrue(releases.has_textures.isChecked())
         destination = self.root / "site.zip"
         with patch.object(QFileDialog, "getSaveFileName", return_value=(str(destination), "")):
             self.assertTrue(site.run("zip", quiet=True))
@@ -112,6 +139,10 @@ class SiteTests(unittest.TestCase):
             self.assertNotIn("Гра </script>", html)
             data = json.loads(re.search(r"const EMBEDDED_DATA = (.*?);\s*/\* DATA_END", html, re.S)[1])
             self.assertEqual(data, json.loads((self.root / "data.json").read_text(encoding="utf-8")))
+            self.assertEqual(data[0]["sections"][1]["texture_weight"], 5)
+            self.assertEqual(data[0]["sections"][1]["total"], 12)
+            self.assertNotIn("texture_count", data[1])
+            self.assertTrue(data[1]["has_textures"])
             self.assertNotEqual(data[0]["icon"], data[0]["header"])
             for key in ("icon", "header"):
                 self.assertIn(Path(data[0][key]).as_posix(), archive.namelist())

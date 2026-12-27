@@ -7,7 +7,7 @@ import sys
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit,
     QPushButton, QTableWidget, QTableWidgetItem,
-    QHeaderView, QMessageBox, QSplitter, QScrollArea,
+    QCheckBox, QHeaderView, QMessageBox, QSplitter, QScrollArea,
     QListWidget, QFrame, QPlainTextEdit
 )
 from PyQt6.QtCore import Qt, pyqtSignal, QSignalBlocker
@@ -152,6 +152,11 @@ class ReleasedEditorWidget(QWidget):
         # Status
         self.status_input = QLineEdit()
         self.form_layout.addWidget(self.status_input)
+        self.form_layout.addWidget(QLabel("ТЕКСТОВА ЛОКАЛІЗАЦІЯ"))
+        self.has_textures = QCheckBox("З перемальованими текстурами")
+        self.has_voiceover = QCheckBox("З озвученням")
+        self.form_layout.addWidget(self.has_textures)
+        self.form_layout.addWidget(self.has_voiceover)
         
         self.form_layout.addWidget(QLabel("КОМАНДА ПРОЄКТУ"))
         self.credits_table = QTableWidget(0, 2)
@@ -287,6 +292,8 @@ class ReleasedEditorWidget(QWidget):
         self.current_project_index = index
         project = self.released_projects[index]
         self.title_input.setText(project.get('game', ''))
+        self.has_textures.setChecked(project.get("has_textures", bool(project.get("texture_count"))))
+        self.has_voiceover.setChecked(project.get("has_voiceover", False))
         self.status_input.setText(project.get('status', ''))
         self.description_input.setPlainText(project.get('description', ''))
         credits = project.get("credits")
@@ -312,6 +319,8 @@ class ReleasedEditorWidget(QWidget):
             self.links_table.setItem(i, 1, QTableWidgetItem(link.get('url', '')))
 
     def clear_form(self):
+        self.has_textures.setChecked(False)
+        self.has_voiceover.setChecked(False)
         self.title_input.clear()
         self.status_input.clear()
         self.description_input.clear()
@@ -462,6 +471,8 @@ class ReleasedEditorWidget(QWidget):
                 credits.append({"name": name, "role": role})
 
         proj = self.released_projects[idx]
+        proj["has_textures"] = self.has_textures.isChecked()
+        proj["has_voiceover"] = self.has_voiceover.isChecked()
         proj["game"] = self.title_input.text()
         proj["status"] = self.status_input.text()
         proj["description"] = self.description_input.toPlainText()
